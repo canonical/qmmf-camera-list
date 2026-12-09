@@ -124,6 +124,8 @@ int main() {
     hints.push_back(SensorHint(meta));
   }
 
+  std::cout << "Detected cameras: " << hints.size() << "\n\n";
+
   if (hints.empty()) {
     std::cout << "No cameras found.\n";
   } else {
