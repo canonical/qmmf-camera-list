@@ -14,6 +14,7 @@
 #include <sys/wait.h>
 
 #include <algorithm>
+#include <cstdint>
 #include <cstdio>
 #include <iomanip>
 #include <iostream>
@@ -38,6 +39,22 @@ std::string FormatFloat(float value) {
   std::ostringstream out;
   out << std::fixed << std::setprecision(2) << value;
   return out.str();
+}
+
+std::string Facing(const CameraMetadata& meta) {
+  const camera_metadata_ro_entry_t facing = meta.find(ANDROID_LENS_FACING);
+  if (facing.count < 1 || facing.data.u8 == nullptr) return "-";
+
+  switch (facing.data.u8[0]) {
+    case ANDROID_LENS_FACING_FRONT:
+      return "front";
+    case ANDROID_LENS_FACING_BACK:
+      return "back";
+    case ANDROID_LENS_FACING_EXTERNAL:
+      return "external";
+    default:
+      return std::to_string(static_cast<unsigned>(facing.data.u8[0]));
+  }
 }
 
 // Summarises the static characteristics that identify a sensor well enough to
@@ -69,10 +86,17 @@ std::string SensorHint(const CameraMetadata& meta) {
   return out.empty() ? "-" : out;
 }
 
-void PrintTable(const std::vector<std::string>& hints) {
-  size_t width = std::string("index").size();
-  for (size_t i = 0; i < hints.size(); ++i) {
-    width = std::max(width, std::to_string(i).size());
+struct CameraRow {
+  std::string facing;
+  std::string sensorHint;
+};
+
+void PrintTable(const std::vector<CameraRow>& rows) {
+  size_t indexWidth = std::string("index").size();
+  size_t facingWidth = std::string("facing").size();
+  for (size_t i = 0; i < rows.size(); ++i) {
+    indexWidth = std::max(indexWidth, std::to_string(i).size());
+    facingWidth = std::max(facingWidth, rows[i].facing.size());
   }
 
   auto pad = [](const std::string& text, size_t w) {
@@ -80,12 +104,14 @@ void PrintTable(const std::vector<std::string>& hints) {
   };
 
   const std::string sensorHeader = "sensor-hints";
-  std::cout << "  " << pad("index", width) << "  " << sensorHeader << "\n";
-  std::cout << "  " << std::string(width, '-') << "  "
-            << std::string(sensorHeader.size(), '-') << "\n";
+  std::cout << "  " << pad("index", indexWidth) << "  " << pad("facing", facingWidth)
+            << "  " << sensorHeader << "\n";
+  std::cout << "  " << std::string(indexWidth, '-') << "  " << std::string(facingWidth, '-')
+            << "  " << std::string(sensorHeader.size(), '-') << "\n";
 
-  for (size_t i = 0; i < hints.size(); ++i) {
-    std::cout << "  " << pad(std::to_string(i), width) << "  " << hints[i] << "\n";
+  for (size_t i = 0; i < rows.size(); ++i) {
+    std::cout << "  " << pad(std::to_string(i), indexWidth) << "  "
+              << pad(rows[i].facing, facingWidth) << "  " << rows[i].sensorHint << "\n";
   }
 }
 
@@ -118,18 +144,18 @@ int main() {
     return 1;
   }
 
-  std::vector<std::string> hints;
-  hints.reserve(info.size());
+  std::vector<CameraRow> rows;
+  rows.reserve(info.size());
   for (const CameraMetadata& meta : info) {
-    hints.push_back(SensorHint(meta));
+    rows.push_back({Facing(meta), SensorHint(meta)});
   }
 
-  std::cout << "Detected cameras: " << hints.size() << "\n\n";
+  std::cout << "Detected cameras: " << rows.size() << "\n\n";
 
-  if (hints.empty()) {
+  if (rows.empty()) {
     std::cout << "No cameras found.\n";
   } else {
-    PrintTable(hints);
+    PrintTable(rows);
   }
 
   recorder.Disconnect();
