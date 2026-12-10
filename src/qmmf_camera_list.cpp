@@ -1,11 +1,21 @@
 /*
  * qmmf-camera-list - list the cameras exposed by the QMMF camera server.
  *
- * The tool requires the camera server (cam-server) to be running. It connects
- * to the QMMF recorder service and prints one row per app-facing camera with
- * its index and a short hint derived from the static camera metadata.
+ * Copyright 2026 Canonical Ltd.
  *
- * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3, as
+ * published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
  */
 
 #include <qmmf-sdk/qmmf_recorder.h>

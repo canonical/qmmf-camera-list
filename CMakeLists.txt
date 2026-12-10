@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
 project(qmmf-camera-list LANGUAGES CXX)
 
+# Copyright 2026 Canonical Ltd.
+# SPDX-License-Identifier: GPL-3.0-only
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
