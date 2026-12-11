@@ -21,11 +21,8 @@
 #include <qmmf-sdk/qmmf_recorder.h>
 #include <system/camera_metadata.h>
 
-#include <sys/wait.h>
-
 #include <algorithm>
 #include <cstdint>
-#include <cstdio>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -37,13 +34,6 @@ namespace {
 using qmmf::CameraMetadata;
 using qmmf::recorder::Recorder;
 using qmmf::recorder::RecorderCb;
-
-bool IsCameraServerRunning() {
-  FILE* pipe = popen("systemctl is-active --quiet cam-server", "r");
-  if (pipe == nullptr) return false;
-  const int status = pclose(pipe);
-  return WIFEXITED(status) && WEXITSTATUS(status) == 0;
-}
 
 std::string FormatFloat(float value) {
   std::ostringstream out;
@@ -128,11 +118,6 @@ void PrintTable(const std::vector<CameraRow>& rows) {
 }  // namespace
 
 int main() {
-  if (!IsCameraServerRunning()) {
-    std::cerr << "Camera server (cam-server) is not running.\n";
-    return 1;
-  }
-
   Recorder recorder;
 
   // The service only delivers error notifications through this callback and

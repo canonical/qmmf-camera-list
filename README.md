@@ -9,11 +9,16 @@ It connects to the running QMMF recorder service and prints one row per app-faci
 
 ## Usage
 
-`cam-server` must be running:
+The QMMF camera server must be running (`cam-server.service` for a native installation or `camx-server.server` for the snap). Then run:
 
 ```sh
-systemctl is-active --quiet cam-server
 ./build/qmmf-camera-list
+```
+
+When installed as part of the `camx-server` snap, run:
+
+```sh
+snap run camx-server.camera-list
 ```
 
 Example output:
@@ -28,7 +33,7 @@ Detected cameras: 3
   2      back    6.29x4.71mm 2.65mm array 4608x2592
 ```
 
-The tool exits with an error if `cam-server` is not running or if the QMMF static camera info query fails.
+The tool exits with an error if it cannot connect to the QMMF recorder service or if the QMMF static camera info query fails.
 
 ## Building
 
